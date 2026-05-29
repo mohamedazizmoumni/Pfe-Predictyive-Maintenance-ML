@@ -1,0 +1,31 @@
+text,label
+"engine overheating with smoke near the cooling fan",OVERHEATING
+"strong overheating and high temperature warning after long runtime",OVERHEATING
+"temperature spike and burnt smell detected in the cabinet",OVERHEATING
+"minor overheating noticed on the motor housing",OVERHEATING
+"cooling system not removing heat and the unit is too hot",OVERHEATING
+"vibration increased and abnormal noise coming from the bearing",VIBRATION
+"motor vibration is high and the machine shakes under load",VIBRATION
+"bearing wear suspected because of strong vibration and noise",VIBRATION
+"slight vibration observed during startup",VIBRATION
+"misalignment causing vibration in the drive motor",VIBRATION
+"voltage drop and intermittent current spikes on the panel",ELECTRICAL_FAILURE
+"electrical fault detected with sensor reading loss",ELECTRICAL_FAILURE
+"short circuit suspected after the breaker tripped",ELECTRICAL_FAILURE
+"loose wiring caused abnormal electrical behavior",ELECTRICAL_FAILURE
+"power fluctuation and controller reset indicate an electrical issue",ELECTRICAL_FAILURE
+"hydraulic pressure dropped and leakage seen near the hose",HYDRAULIC_FAILURE
+"oil leakage with low pressure in the hydraulic circuit",HYDRAULIC_FAILURE
+"hydraulic failure after fluid loss and unstable pressure",HYDRAULIC_FAILURE
+"pressure sensor reports low hydraulic pressure and seepage",HYDRAULIC_FAILURE
+"small hydraulic leak detected around the pump",HYDRAULIC_FAILURE
+"sensor reading stuck and calibration drift reported",SENSOR_FAILURE
+"faulty sensor caused inconsistent readings and drift",SENSOR_FAILURE
+"sensor failure after cable damage and missing data",SENSOR_FAILURE
+"monitor shows sensor anomaly with stale values",SENSOR_FAILURE
+"unexpected sensor offset after replacement",SENSOR_FAILURE
+"operator reports unusual behavior but no clear failure yet",UNKNOWN
+"maintenance log mentions a general issue with the machine",UNKNOWN
+"unknown fault observed during inspection",UNKNOWN
+"machine issue text without specific symptoms",UNKNOWN
+"incident description lacks enough details for diagnosis",UNKNOWN

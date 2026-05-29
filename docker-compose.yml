@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  ml-service:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    container_name: predictive-maintenance-ml
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./models:/app/models:ro  # Read-only model files
+      - ./app:/app/app:ro        # Read-only application code
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - predictive-maintenance
+
+networks:
+  predictive-maintenance:
+    driver: bridge

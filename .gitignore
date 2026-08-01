@@ -5,3 +5,7 @@ models/
 *.pt
 __pycache__/
 *.pyc
+
+# Face embeddings are stored as JSON in face_data/ — do NOT ignore this folder
+!face_data/
+!face_data/**

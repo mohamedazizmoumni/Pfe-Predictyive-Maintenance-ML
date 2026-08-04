@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import List
 
-from schemas_v2 import FailurePhase, RiskLevel, VisionAssessment
+from schemas_v2 import FailurePhase, RiskLevel
 
 
 class MaintenanceExplainer:
@@ -20,18 +20,17 @@ class MaintenanceExplainer:
         failure_phase: FailurePhase,
         risk_level: RiskLevel,
         signals: List[str],
-        vision: VisionAssessment,
+        key_drivers: List[str] | None = None,
     ) -> str:
         key_signal_text = "; ".join(signals[:4]) if signals else "no strong secondary signals"
-        vision_text = (
-            f"vision defect={vision.defect} confidence={vision.confidence:.2f}"
-            if vision.defect != "NONE"
-            else "vision not provided or no defect detected"
+        drivers_text = (
+            "; ".join(key_drivers) if key_drivers else "no trained feature-importance data available"
         )
 
         return (
             f"machine={machine_id} cycle={cycle} rul={rul:.1f} anomaly={anomaly_score:.3f} "
             f"anomalyType={anomaly_type} phase={failure_phase.value} risk={risk_level.value}; "
-            f"signals: {key_signal_text}; {vision_text}"
+            f"signals: {key_signal_text}; "
+            f"top model drivers: {drivers_text}"
         )
 

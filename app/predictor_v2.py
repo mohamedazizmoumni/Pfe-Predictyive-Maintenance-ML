@@ -25,10 +25,8 @@ from schemas_v2 import (
     FailurePhase,
     PredictionResponseV2,
     TelemetryUpdate,
-    VisionAssessment,
 )
 from sequence_store import SequenceStateStore, TelemetryCycle
-from vision_service import VisionService
 
 
 MODEL_DIR = Path(__file__).resolve().parents[1] / "models"
@@ -45,13 +43,13 @@ class SequenceAwareRULPredictor:
         self.anomaly_detector = TrajectoryAnomalyDetector()
         self.failure_classifier = FailurePhaseClassifier()
         self.fusion_engine = FusionEngine()
-        self.vision_service = VisionService()
         self.explainer = MaintenanceExplainer()
 
         self.model = None
         self.scaler = None
         self.feature_names: List[str] = []
         self.metrics: Dict[str, float] = {}
+        self.feature_importances: List[tuple[str, float]] = []
         self.model_loaded = False
         self.startup_time = time.time()
 
@@ -68,11 +66,41 @@ class SequenceAwareRULPredictor:
             with open(MODEL_DIR / "metrics.json", "r", encoding="utf-8") as handle:
                 self.metrics = json.load(handle)
 
+            self.feature_importances = self._compute_feature_importances()
+
             self.model_loaded = True
             logger.info("Loaded ensemble model with %s features", len(self.feature_names))
         except Exception as exc:
             logger.warning("Model artifacts not loaded: %s", exc)
             self.model_loaded = False
+
+    def _compute_feature_importances(self) -> List[tuple[str, float]]:
+        """
+        RandomForest and XGBoost both expose real, trained
+        `.feature_importances_` (mean decrease in impurity / gain-based
+        importance) - no extra dependency needed. Combine them using the same
+        0.4/0.6 weights the VotingRegressor itself uses, so this reflects
+        what actually drives the served prediction rather than either
+        sub-model in isolation. This is a global ranking (which features
+        matter most to the model overall), not a per-prediction attribution.
+        """
+        if self.model is None or not hasattr(self.model, "estimators_") or not self.feature_names:
+            return []
+
+        weights = list(getattr(self.model, "weights", None) or [1.0] * len(self.model.estimators_))
+        total_weight = sum(weights) or 1.0
+
+        combined = np.zeros(len(self.feature_names))
+        for estimator, weight in zip(self.model.estimators_, weights):
+            importances = getattr(estimator, "feature_importances_", None)
+            if importances is not None and len(importances) == len(self.feature_names):
+                combined += (weight / total_weight) * np.asarray(importances)
+
+        ranked = sorted(zip(self.feature_names, combined.tolist()), key=lambda item: item[1], reverse=True)
+        return ranked
+
+    def get_top_features(self, n: int = 10) -> List[tuple[str, float]]:
+        return self.feature_importances[:n]
 
     @property
     def is_ready(self) -> bool:
@@ -106,8 +134,7 @@ class SequenceAwareRULPredictor:
         anomaly = self.anomaly_detector.detect(history, summary)
         rul = self._predict_rul(history, model_features, summary, anomaly)
         phase = self.failure_classifier.classify(history, rul, anomaly.score, summary)
-        vision = self.vision_service.analyze(current.image_base64)
-        fusion = self.fusion_engine.fuse(rul, anomaly.score, phase.phase, vision)
+        fusion = self.fusion_engine.fuse(rul, anomaly.score, phase.phase)
 
         explanation = self.explainer.explain(
             machine_id=current.machine_id,
@@ -118,7 +145,7 @@ class SequenceAwareRULPredictor:
             failure_phase=phase.phase,
             risk_level=fusion.risk_level,
             signals=self._compose_signals(history, summary, anomaly, phase),
-            vision=vision,
+            key_drivers=self._top_driver_signals(model_features),
         )
 
         return PredictionResponseV2(
@@ -129,7 +156,6 @@ class SequenceAwareRULPredictor:
             anomalyType=anomaly.anomaly_type,
             failurePhase=phase.phase,
             riskLevel=fusion.risk_level,
-            vision=vision,
             explanation=explanation,
         )
 
@@ -192,6 +218,22 @@ class SequenceAwareRULPredictor:
             ]
         )
         return signals
+
+    def _top_driver_signals(self, model_features: List[float], n: int = 3) -> List[str]:
+        """
+        Current reading of the model's top globally-important features (see
+        _compute_feature_importances). Not a per-prediction SHAP attribution -
+        a real signal from the trained model's own feature_importances_,
+        clearly labeled as such rather than dressed up as more than it is.
+        """
+        if not self.feature_importances or len(model_features) != len(self.feature_names):
+            return []
+
+        values_by_name = dict(zip(self.feature_names, model_features))
+        return [
+            f"key_driver:{name}={values_by_name[name]:.3f}(importance={importance:.3f})"
+            for name, importance in self.feature_importances[:n]
+        ]
 
 
 sequence_predictor = SequenceAwareRULPredictor()

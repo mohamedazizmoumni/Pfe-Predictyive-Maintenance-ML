@@ -8,19 +8,28 @@ import logging
 import time
 
 import socketio
+from apscheduler.schedulers.background import BackgroundScheduler
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
+import config
 from predictor_v2 import VERSION, sequence_predictor
 from schemas_v2 import (
     BatchTelemetryRequest,
     BatchPredictionResponseV2,
+    FeatureImportance,
     HealthResponseV2,
     ModelInfoResponseV2,
     PredictionResponseV2,
     TelemetryUpdate,
 )
 from api.nlp_routes import router as nlp_router
+from api.vision_routes import router as vision_router
+from api.face_routes import router as face_router
+from api.inventory_routes import router as inventory_router
+from api.environment_routes import router as environment_router
+from inventory.service import inventory_shortage_service
 from websocket.nlp_socket import register_nlp_socket_handlers
 
 
@@ -35,18 +44,60 @@ api = FastAPI(
 )
 
 api.include_router(nlp_router)
+api.include_router(vision_router)
+api.include_router(face_router)
+api.include_router(inventory_router)
+api.include_router(environment_router)
 
 api.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=config.ALLOWED_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-socket_server = socketio.AsyncServer(async_mode="asgi", cors_allowed_origins="*")
+socket_server = socketio.AsyncServer(async_mode="asgi", cors_allowed_origins=config.ALLOWED_ORIGINS)
 app = socketio.ASGIApp(socket_server, api)
 
 register_nlp_socket_handlers(socket_server)
+
+inventory_scheduler = BackgroundScheduler()
+
+
+@api.on_event("startup")
+async def start_inventory_scheduler():
+    inventory_scheduler.add_job(
+        inventory_shortage_service.run_check,
+        "interval",
+        minutes=config.INVENTORY_CHECK_INTERVAL_MINUTES,
+        id="inventory_shortage_check",
+    )
+    inventory_scheduler.start()
+    logger.info(
+        "Inventory shortage scheduler started (interval=%d min)",
+        config.INVENTORY_CHECK_INTERVAL_MINUTES,
+    )
+
+
+@api.on_event("shutdown")
+async def stop_inventory_scheduler():
+    inventory_scheduler.shutdown(wait=False)
+
+
+# Paths that don't require the internal service key: infra health/liveness
+# probes and API docs. Everything else is server-to-server traffic from the
+# Java backend, which already sends X-Internal-Key on every call (see
+# MlRestTemplateConfig) - nothing here is meant to be reachable by a browser.
+_PUBLIC_PATHS = {"/", "/health", "/docs", "/redoc", "/openapi.json"}
+
+
+@api.middleware("http")
+async def require_internal_key(request: Request, call_next):
+    if request.method != "OPTIONS" and request.url.path not in _PUBLIC_PATHS:
+        provided_key = request.headers.get("X-Internal-Key")
+        if provided_key != config.ML_INTERNAL_API_KEY:
+            return JSONResponse(status_code=401, content={"detail": "Missing or invalid X-Internal-Key"})
+    return await call_next(request)
 
 
 @api.middleware("http")
@@ -108,10 +159,14 @@ async def model_info():
             "Sequence-based anomaly detection",
             "Trajectory-aware RUL prediction",
             "Failure phase classification",
-            "Optional vision fusion",
             "Socket.IO telemetry ingestion",
+            "Face enrollment and recognition",
         ],
         metrics=sequence_predictor.metrics,
+        topFeatures=[
+            FeatureImportance(feature=name, importance=round(importance, 4))
+            for name, importance in sequence_predictor.get_top_features(10)
+        ],
     )
 
 
@@ -136,7 +191,7 @@ async def capabilities():
             "anomaly": "trajectory deviation + acceleration + regime shift",
             "rul": "sequence-aware primary estimate with ensemble fallback",
             "phase": "HEALTHY / DEGRADING / PRE_FAILURE / FAILURE",
-            "fusion": "risk fusion across anomaly, RUL, phase, and vision",
+            "fusion": "risk fusion across anomaly, RUL, and phase",
         },
     }
 
@@ -148,7 +203,12 @@ async def root():
         "version": VERSION,
         "status": "UP",
         "description": "C-MAPSS replay-driven industrial inference engine",
-        "endpoints": ["POST /telemetry", "POST /predict", "GET /model-info", "GET /health"],
+        "endpoints": ["POST /telemetry", "POST /predict", "GET /model-info", "GET /health",
+                      "POST /nlp/analyze", "GET /nlp/health",
+                      "POST /vision/analyze-equipment", "GET /vision/health",
+                      "POST /face/enroll", "POST /face/recognize", "GET /face/stats",
+                      "POST /inventory/check", "GET /inventory/status",
+                      "POST /environment/analyze"],
     }
 
 

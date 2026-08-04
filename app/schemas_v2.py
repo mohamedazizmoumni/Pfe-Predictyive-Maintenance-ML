@@ -62,11 +62,6 @@ class BatchTelemetryRequest(BaseModel):
     telemetry: List[TelemetryUpdate]
 
 
-class VisionAssessment(BaseModel):
-    defect: str = "NONE"
-    confidence: float = Field(0.0, ge=0.0, le=1.0)
-
-
 class PredictionResponseV2(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -77,7 +72,6 @@ class PredictionResponseV2(BaseModel):
     anomalyType: AnomalyType
     failurePhase: FailurePhase
     riskLevel: RiskLevel
-    vision: VisionAssessment = Field(default_factory=VisionAssessment)
     explanation: str
 
 
@@ -85,6 +79,11 @@ class BatchPredictionResponseV2(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     predictions: List[PredictionResponseV2]
+
+
+class FeatureImportance(BaseModel):
+    feature: str
+    importance: float
 
 
 class ModelInfoResponseV2(BaseModel):
@@ -96,6 +95,7 @@ class ModelInfoResponseV2(BaseModel):
     featureCount: int
     capabilities: List[str]
     metrics: dict
+    topFeatures: List[FeatureImportance] = Field(default_factory=list)
 
 
 class HealthResponseV2(BaseModel):

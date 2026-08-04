@@ -11,3 +11,23 @@ python-multipart==0.0.9
 python-socketio==5.11.4
 nltk==3.8.1
 spacy==3.7.5
+face_recognition==1.3.0
+Pillow==10.4.0
+SQLAlchemy==2.0.30
+psycopg2-binary==2.9.9
+APScheduler==3.10.4
+
+# face_recognition_models (a face_recognition dependency, app/face_recognition_utils.py)
+# imports pkg_resources, which newer setuptools no longer bundles by default —
+# pin below that line or the face-login feature breaks on a clean install.
+setuptools<81
+
+# Equipment-photo vision analysis (app/vision, app/services/vision_service.py) —
+# vikhyatk/moondream2 loaded directly via transformers, CPU-only. Pinned to
+# transformers<5 deliberately: the model's trust_remote_code modeling class
+# breaks against the 5.x internals (an unrelated AttributeError on
+# all_tied_weights_keys) since it predates that release.
+torch==2.13.0
+transformers==4.57.6
+accelerate==1.14.0
+einops==0.8.2

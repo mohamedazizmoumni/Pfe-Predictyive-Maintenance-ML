@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List
+from typing import List, Optional
 
 from .schemas import RiskLevel
 
@@ -45,7 +45,13 @@ class RiskDetector:
         "UNKNOWN": 0.12,
     }
 
-    def assess(self, text: str, failure_type: str, keywords: List[str]) -> RiskAssessment:
+    def assess(
+        self,
+        text: str,
+        failure_type: str,
+        keywords: List[str],
+        health_score: Optional[float] = None,
+    ) -> RiskAssessment:
         normalized = text.lower()
         score = self.FAILURE_BASE.get(failure_type, 0.12)
         signals: List[str] = [f"base={score:.2f}"]
@@ -63,6 +69,16 @@ class RiskDetector:
         if any(keyword in {"smoke", "critical", "shutdown"} for keyword in keywords):
             score += 0.15
             signals.append("keyword escalation")
+
+        # A critically/poorly low health score implies real risk even when the
+        # user's message itself carries no diagnostic keywords (e.g. "how is it doing").
+        if health_score is not None:
+            if health_score < 40:
+                score = max(score, 0.70)
+                signals.append(f"health_score={health_score:.0f} critical")
+            elif health_score < 60:
+                score = max(score, 0.40)
+                signals.append(f"health_score={health_score:.0f} poor")
 
         score = max(0.0, min(1.0, score))
         if score < 0.34:

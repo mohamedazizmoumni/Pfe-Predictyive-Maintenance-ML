@@ -4,28 +4,87 @@ text,label
 "temperature spike and burnt smell detected in the cabinet",OVERHEATING
 "minor overheating noticed on the motor housing",OVERHEATING
 "cooling system not removing heat and the unit is too hot",OVERHEATING
+"machine running at very high temperature all morning",OVERHEATING
+"thermal alarm triggered temperature exceeded 90 degrees",OVERHEATING
+"heat exchanger blocked and machine is overheating",OVERHEATING
+"coolant level is low and motor temperature rising",OVERHEATING
+"exhaust temperature elevated beyond normal operating range",OVERHEATING
+"fan stopped working and temperature went up rapidly",OVERHEATING
+"high temperature detected on the motor casing",OVERHEATING
+"the press is too hot we need to stop it",OVERHEATING
+"temperature sensor reading 95 degrees which is above limit",OVERHEATING
+"cooling fan failure causing temperature rise on machine IMM-X700",OVERHEATING
+"overheating alarm on production line 1 press section",OVERHEATING
+"machine HP-450 is overheating and vibrating abnormally",OVERHEATING
+"thermal runaway detected shutdown initiated",OVERHEATING
 "vibration increased and abnormal noise coming from the bearing",VIBRATION
 "motor vibration is high and the machine shakes under load",VIBRATION
 "bearing wear suspected because of strong vibration and noise",VIBRATION
 "slight vibration observed during startup",VIBRATION
 "misalignment causing vibration in the drive motor",VIBRATION
+"excessive vibration on conveyor line 2 motor",VIBRATION
+"machine shaking abnormally at high speed",VIBRATION
+"unbalanced rotor causing strong vibration on line 3",VIBRATION
+"loud rattling noise from the drive shaft bearing",VIBRATION
+"vibration amplitude exceeded alarm threshold",VIBRATION
+"motor coupling is loose causing vibration and noise",VIBRATION
+"grinding noise and vibration from the gearbox",VIBRATION
+"intermittent shaking observed during production cycle",VIBRATION
+"bearing temperature elevated with abnormal vibration detected",VIBRATION
+"press vibrating on startup could be rotor imbalance",VIBRATION
 "voltage drop and intermittent current spikes on the panel",ELECTRICAL_FAILURE
 "electrical fault detected with sensor reading loss",ELECTRICAL_FAILURE
 "short circuit suspected after the breaker tripped",ELECTRICAL_FAILURE
 "loose wiring caused abnormal electrical behavior",ELECTRICAL_FAILURE
 "power fluctuation and controller reset indicate an electrical issue",ELECTRICAL_FAILURE
+"breaker tripped on zone A press section",ELECTRICAL_FAILURE
+"PLC error after power surge on conveyor line",ELECTRICAL_FAILURE
+"electrical fault code on motor drive unit",ELECTRICAL_FAILURE
+"inverter fault alarm triggered on main panel",ELECTRICAL_FAILURE
+"control cabinet overheating due to electrical fault",ELECTRICAL_FAILURE
+"insulation failure detected in motor windings",ELECTRICAL_FAILURE
+"electrical noise causing sensor errors and resets",ELECTRICAL_FAILURE
+"ground fault detected in panel 3",ELECTRICAL_FAILURE
+"intermittent power cut to zone B affecting production",ELECTRICAL_FAILURE
 "hydraulic pressure dropped and leakage seen near the hose",HYDRAULIC_FAILURE
 "oil leakage with low pressure in the hydraulic circuit",HYDRAULIC_FAILURE
 "hydraulic failure after fluid loss and unstable pressure",HYDRAULIC_FAILURE
 "pressure sensor reports low hydraulic pressure and seepage",HYDRAULIC_FAILURE
 "small hydraulic leak detected around the pump",HYDRAULIC_FAILURE
+"hydraulic pressure unstable in production line 3",HYDRAULIC_FAILURE
+"oil level low and pressure fluctuating in the hydraulic system",HYDRAULIC_FAILURE
+"hydraulic cylinder not extending fully due to pressure loss",HYDRAULIC_FAILURE
+"pump cavitation detected in hydraulic circuit",HYDRAULIC_FAILURE
+"hydraulic hose burst causing fluid leak on line 2",HYDRAULIC_FAILURE
+"press hydraulic system reporting low pressure alarm",HYDRAULIC_FAILURE
+"hydraulic seal damaged causing slow pressure drop",HYDRAULIC_FAILURE
+"fluid temperature in hydraulic system too high",HYDRAULIC_FAILURE
+"accumulator pressure below minimum on zone C",HYDRAULIC_FAILURE
 "sensor reading stuck and calibration drift reported",SENSOR_FAILURE
 "faulty sensor caused inconsistent readings and drift",SENSOR_FAILURE
 "sensor failure after cable damage and missing data",SENSOR_FAILURE
 "monitor shows sensor anomaly with stale values",SENSOR_FAILURE
 "unexpected sensor offset after replacement",SENSOR_FAILURE
+"temperature sensor giving wrong readings",SENSOR_FAILURE
+"pressure transducer reporting negative values",SENSOR_FAILURE
+"proximity sensor intermittently failing on conveyor line",SENSOR_FAILURE
+"encoder fault on servo motor causing position errors",SENSOR_FAILURE
+"flow meter reading zero despite pump running",SENSOR_FAILURE
+"sensor calibration error after maintenance",SENSOR_FAILURE
+"level sensor stuck at same value for two hours",SENSOR_FAILURE
+"current sensor showing spikes not matching motor load",SENSOR_FAILURE
+"speed sensor dropout causing production line slowdown",SENSOR_FAILURE
 "operator reports unusual behavior but no clear failure yet",UNKNOWN
 "maintenance log mentions a general issue with the machine",UNKNOWN
 "unknown fault observed during inspection",UNKNOWN
 "machine issue text without specific symptoms",UNKNOWN
 "incident description lacks enough details for diagnosis",UNKNOWN
+"production slowdown on conveyor line 2",UNKNOWN
+"something is wrong with the machine",UNKNOWN
+"machine not running as expected",UNKNOWN
+"performance degraded but cause unknown",UNKNOWN
+"operator noticed issue during shift handover",UNKNOWN
+"general alarm triggered no specific fault identified",UNKNOWN
+"machine stopped unexpectedly during production",UNKNOWN
+"cycle time increased without clear reason",UNKNOWN
+"machine running but output quality is poor",UNKNOWN

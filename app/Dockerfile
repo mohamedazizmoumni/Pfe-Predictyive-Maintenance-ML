@@ -6,7 +6,7 @@
 # run.py, app/, models/, data/, and face_data/ must all sit as siblings here -
 # same layout as local dev, not flattened into a single directory.
 
-FROM python:3.11-slim as builder
+FROM python:3.11-slim AS builder
 
 WORKDIR /build
 
@@ -14,6 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     g++ \
     cmake \
+    make \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .

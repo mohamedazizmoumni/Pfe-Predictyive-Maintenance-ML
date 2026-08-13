@@ -12,6 +12,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from prometheus_fastapi_instrumentator import Instrumentator
 
 import config
 from predictor_v2 import VERSION, sequence_predictor
@@ -49,6 +50,13 @@ api.include_router(face_router)
 api.include_router(inventory_router)
 api.include_router(environment_router)
 
+# Registers GET /metrics on `api` (before the Socket.IO ASGI wrapper below, so
+# the wrapper's passthrough-for-unknown-paths behavior still reaches it).
+# Attached to `api`, not `app` - see run.py, `app` is the socketio.ASGIApp
+# wrapper. Same Prometheus text-format output the backend exposes at
+# /actuator/prometheus - see sentinel-devops/docs/monitoring.md.
+Instrumentator().instrument(api).expose(api)
+
 api.add_middleware(
     CORSMiddleware,
     allow_origins=config.ALLOWED_ORIGINS,
@@ -85,10 +93,15 @@ async def stop_inventory_scheduler():
 
 
 # Paths that don't require the internal service key: infra health/liveness
-# probes and API docs. Everything else is server-to-server traffic from the
-# Java backend, which already sends X-Internal-Key on every call (see
-# MlRestTemplateConfig) - nothing here is meant to be reachable by a browser.
-_PUBLIC_PATHS = {"/", "/health", "/docs", "/redoc", "/openapi.json"}
+# probes, API docs, and the Prometheus scrape endpoint (Prometheus can't send
+# a custom auth header without a scrape-config version dependency - same
+# public-by-default tradeoff already accepted for the backend's
+# /actuator/health, see sentinel-devops/docs/monitoring.md for the follow-up
+# on locking this down before real internet exposure). Everything else is
+# server-to-server traffic from the Java backend, which already sends
+# X-Internal-Key on every call (see MlRestTemplateConfig) - nothing here is
+# meant to be reachable by a browser.
+_PUBLIC_PATHS = {"/", "/health", "/docs", "/redoc", "/openapi.json", "/metrics"}
 
 
 @api.middleware("http")
